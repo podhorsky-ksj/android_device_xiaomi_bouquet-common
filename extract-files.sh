@@ -64,6 +64,11 @@ fi
 
 function blob_fixup() {
     case "${1}" in
+        vendor/lib/libminkdescriptor.so | vendor/lib64/libminkdescriptor.so)
+            # No imports use libnative-api; this obsolete dependency is absent
+            # from Android 17 and otherwise prevents these libraries loading.
+            "${PATCHELF}" --remove-needed libnative-api.so "${2}"
+            ;;
         vendor/bin/mlipayd@1.1)
            "${PATCHELF}" --remove-needed vendor.xiaomi.hardware.mtdservice@1.0.so "${2}"
             ;;

@@ -1,0 +1,3 @@
+# The legacy location daemon already calls system_server, but also needs to
+# discover the AIDL replacement for the old framework sensor HIDL service.
+allow location fwk_sensor_service:service_manager find;

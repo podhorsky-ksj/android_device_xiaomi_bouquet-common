@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: Apache-2.0
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+python_binary_host {
+    name: "whyred_displayservice_cpp_fixup",
+    main: "wire_namespace.py",
+    srcs: ["wire_namespace.py"],
+}
+
+// The upstream fragment ends at FCM 6, while this device now declares FCM 7.
+// system_ext is merged after system. Override the HAL declaration there;
+// a module override alone cannot remove SurfaceFlinger's install dependency.
+prebuilt_etc_xml {
+    name: "whyred.lineage-displayservice.xml",
+    src: "whyred-lineage-displayservice.xml",
+    filename_from_src: true,
+    system_ext_specific: true,
+    sub_dir: "vintf/manifest",
+}
+
+genrule {
+    name: "whyred_displayservice_cpp",
+    tools: ["whyred_displayservice_cpp_fixup"],
+    srcs: [":lineage.frameworks.displayservice@1.0_genc++"],
+    cmd: "$(location whyred_displayservice_cpp_fixup) --output-dir $(genDir)/android/frameworks/displayservice/1.0 $(in)",
+    out: [
+        "android/frameworks/displayservice/1.0/types.cpp",
+        "android/frameworks/displayservice/1.0/DisplayEventReceiverAll.cpp",
+        "android/frameworks/displayservice/1.0/DisplayServiceAll.cpp",
+        "android/frameworks/displayservice/1.0/EventCallbackAll.cpp",
+    ],
+}
+
+genrule {
+    name: "whyred_displayservice_headers",
+    tools: ["whyred_displayservice_cpp_fixup"],
+    srcs: [":lineage.frameworks.displayservice@1.0_genc++_headers"],
+    cmd: "$(location whyred_displayservice_cpp_fixup) --output-dir $(genDir)/android/frameworks/displayservice/1.0 $(in)",
+    export_include_dirs: ["."],
+    out: [
+        "android/frameworks/displayservice/1.0/types.h",
+        "android/frameworks/displayservice/1.0/hwtypes.h",
+        "android/frameworks/displayservice/1.0/IDisplayEventReceiver.h",
+        "android/frameworks/displayservice/1.0/BsDisplayEventReceiver.h",
+        "android/frameworks/displayservice/1.0/BnHwDisplayEventReceiver.h",
+        "android/frameworks/displayservice/1.0/BpHwDisplayEventReceiver.h",
+        "android/frameworks/displayservice/1.0/IHwDisplayEventReceiver.h",
+        "android/frameworks/displayservice/1.0/IDisplayService.h",
+        "android/frameworks/displayservice/1.0/BsDisplayService.h",
+        "android/frameworks/displayservice/1.0/BnHwDisplayService.h",
+        "android/frameworks/displayservice/1.0/BpHwDisplayService.h",
+        "android/frameworks/displayservice/1.0/IHwDisplayService.h",
+        "android/frameworks/displayservice/1.0/IEventCallback.h",
+        "android/frameworks/displayservice/1.0/BsEventCallback.h",
+        "android/frameworks/displayservice/1.0/BnHwEventCallback.h",
+        "android/frameworks/displayservice/1.0/BpHwEventCallback.h",
+        "android/frameworks/displayservice/1.0/IHwEventCallback.h",
+    ],
+}
+
+// Keep the camera's ABI and SONAME, but use Lineage's unchanged wire protocol
+// and hash chains. No proprietary blob or compiled ELF is rewritten.
+cc_library_shared {
+    name: "libwhyred-displayservice-compat",
+    defaults: ["hidl-module-defaults"],
+    vendor: true,
+    compile_multilib: "32",
+    stem: "android.frameworks.displayservice@1.0",
+    srcs: [":whyred_displayservice_cpp"],
+    generated_headers: ["whyred_displayservice_headers"],
+    shared_libs: ["libbase", "libcutils", "libhidlbase", "liblog", "libutils"],
+    stl: "libc++",
+}

@@ -6,6 +6,9 @@
 
 cc_binary {
     name: "android.hardware.ir@1.0-service.xiaomi_sdm660",
+    // Android 17 removed the HIDL IR interface. The product uses the Lineage
+    // AIDL IR service instead (android.hardware.ir-service.lineage).
+    enabled: false,
     defaults: ["hidl_defaults"],
     relative_install_path: "hw",
     init_rc: ["android.hardware.ir@1.0-service.xiaomi_sdm660.rc"],

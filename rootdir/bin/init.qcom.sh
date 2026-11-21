@@ -75,7 +75,10 @@ start_msm_irqbalance_atoll()
 
 start_msm_irqbalance660()
 {
-	if [ -f /vendor/bin/msm_irqbalance ]; then
+	# This vendor daemon requires Qualcomm rq-stats deferred-sleep support.
+	# Kernels without it otherwise exit and get restarted by init every 5s.
+	if [ -f /vendor/bin/msm_irqbalance ] &&
+	   [ -e /sys/devices/system/cpu/cpu0/rq-stats/def_timer_ms ]; then
 		case "$platformid" in
 		    "317" | "321" | "324" | "325" | "326" | "336" | "345" | "346" | "360" | "393")
 			start vendor.msm_irqbalance;;

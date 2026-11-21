@@ -36,6 +36,9 @@
 #include <android/hardware/health/2.0/IHealth.h>
 #include <healthhalutils/HealthHalUtils.h>
 #include <hidl/HidlTransportSupport.h>
+#include <condition_variable>
+#include <memory>
+#include <mutex>
 #include <thread>
 using android::hardware::interfacesEqual;
 using android::hardware::Return;

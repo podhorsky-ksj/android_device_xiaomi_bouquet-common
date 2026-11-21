@@ -16,6 +16,8 @@ TARGET_NO_BOOTLOADER := true
 # Platform
 BOARD_VENDOR := xiaomi
 TARGET_BOARD_PLATFORM := sdm660
+# Use the Android 17 QSSI layout and the corresponding sdm660 hardware tree.
+TARGET_ENFORCES_QSSI := true
 OVERRIDE_QCOM_HARDWARE_VARIANT := bouquet
 
 # Architecture
@@ -83,6 +85,15 @@ TARGET_USES_HWC2 := true
 TARGET_USES_GRALLOC1 := true
 TARGET_USES_GRALLOC4 := true
 TARGET_USES_ION := true
+# Android 17 defaults to a stub libion; sdm660 vendor HALs still require ION.
+$(call soong_config_set_bool,libion,legacy_impl,true)
+include device/lineage/sepolicy/libion/sepolicy.mk
+# The stock camera HAL consumes display-vsync callbacks through HIDL 1.0.
+$(call soong_config_set_bool,surfaceflinger,register_displayservice,true)
+# The allocator/mapper 2.x stack uses the original sdm660 buffer-handle ABI.
+$(call soong_config_set,whyred_legacy_display,enabled,true)
+# Android 17 otherwise skips the installed mapper 2.1 and aborts in libui.
+$(call soong_config_set_bool,libui,legacy_gralloc,true)
 
 # FM
 ifeq ($(BOARD_HAVE_QCOM_FM),true)

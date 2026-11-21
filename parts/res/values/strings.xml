@@ -15,6 +15,10 @@
      limitations under the License.
 -->
 <resources>
+    <!-- Ambient display help -->
+    <string name="doze_settings_help_title">Ambient display gestures</string>
+    <string name="doze_settings_help_text">These gestures briefly wake the display to show notifications while the phone is asleep. Choose the gestures you want to use below. Available features depend on the sensors and display support on this device.</string>
+
     <!-- Dirac settings -->
     <string name="dirac_enable">Enable dirac</string>
     <string name="dirac_title">Dirac sound enhancer</string>
