@@ -352,12 +352,6 @@ function configure_zram_parameters() {
         let zRamSizeMB="( $RamSizeGB * 1024 ) / 2"
     fi
 
-    # Temporary whyred test: raise the logical zRAM cap from 2 GiB to 3 GiB.
-    # Keep the existing LZ4 compressor and leave other bouquet devices unchanged.
-    if [ "$(getprop ro.product.device)" == "whyred" ]; then
-        zRamSizeMB=3072
-    fi
-
     # use MB avoid 32 bit overflow
     if [ $zRamSizeMB -gt 4096 ]; then
         let zRamSizeMB=4096
